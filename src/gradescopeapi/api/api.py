@@ -275,6 +275,7 @@ def get_assignment_extensions(course_id: str, assignment_id: str):
             session=connection.session,
             course_id=course_id,
             assignment_id=assignment_id,
+            anonymize=connection.anonymize,
         )
         return extensions
     except RuntimeError as e:

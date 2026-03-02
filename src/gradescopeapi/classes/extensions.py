@@ -13,7 +13,7 @@ The main functions in this module are:
 import datetime
 import json
 import zoneinfo
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import dateutil.parser
 import requests
@@ -30,12 +30,17 @@ class Extension:
     late_due_date: datetime.datetime
     delete_path: str
 
+    def anonymized(self) -> "Extension":
+        """Return a copy of this Extension with the student name cleared."""
+        return replace(self, name="")
+
 
 def get_extensions(
     session: requests.Session,
     course_id: str,
     assignment_id: str,
     gradescope_base_url: str = DEFAULT_GRADESCOPE_BASE_URL,
+    anonymize: bool = True,
 ) -> dict:
     """Get all extensions for an assignment.
 
@@ -132,6 +137,9 @@ def get_extensions(
             delete_path=delete_path,
         )
         extensions[user_id] = extension
+
+    if anonymize:
+        extensions = {uid: ext.anonymized() for uid, ext in extensions.items()}
 
     return extensions
 

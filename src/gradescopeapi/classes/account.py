@@ -24,9 +24,11 @@ class Account:
         self,
         session,
         gradescope_base_url: str = DEFAULT_GRADESCOPE_BASE_URL,
+        anonymize: bool = True,
     ):
         self.session = session
         self.gradescope_base_url = gradescope_base_url
+        self.anonymize = anonymize
 
     def get_courses(self) -> dict[str, dict[str, Course]]:
         """
@@ -95,6 +97,9 @@ class Account:
 
             # get all users in the course
             users = get_course_members(membership_soup, course_id)
+
+            if self.anonymize:
+                users = [u.anonymized() for u in users]
 
             return users
         except Exception:

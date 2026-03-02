@@ -9,9 +9,14 @@ from gradescopeapi.classes.account import Account
 
 
 class GSConnection:
-    def __init__(self, gradescope_base_url: str = DEFAULT_GRADESCOPE_BASE_URL):
+    def __init__(
+        self,
+        gradescope_base_url: str = DEFAULT_GRADESCOPE_BASE_URL,
+        anonymize: bool = True,
+    ):
         self.session = requests.Session()
         self.gradescope_base_url = gradescope_base_url
+        self.anonymize = anonymize
         self.logged_in = False
         self.account = None
 
@@ -27,6 +32,8 @@ class GSConnection:
         )
         if login_success:
             self.logged_in = True
-            self.account = Account(self.session, self.gradescope_base_url)
+            self.account = Account(
+                self.session, self.gradescope_base_url, anonymize=self.anonymize
+            )
         else:
             raise ValueError("Invalid credentials.")
